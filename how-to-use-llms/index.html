@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>如何使用 LLM — 实用指南</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a href="#main-content" class="skip-link">跳转到主内容</a>
+<div class="progress-bar" id="progress-bar" role="progressbar" aria-label="阅读进度" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+
+<nav class="top-nav" id="top-nav" aria-label="章节导航">
+  <div class="top-nav-inner">
+    <a href="../index.html" class="top-nav-brand">← 第一部分</a>
+    <a href="../neural-networks/index.html" style="font-family:var(--ds);font-size:12px;font-weight:600;color:var(--green);text-decoration:none;padding:5px 11px;border-radius:6px;border:1px solid rgba(0,135,90,0.3);background:rgba(0,135,90,0.05);white-space:nowrap;flex-shrink:0;display:inline-flex;align-items:center;gap:5px;transition:.15s;margin-right:6px" onmouseover="this.style.background='rgba(0,135,90,0.1)'" onmouseout="this.style.background='rgba(0,135,90,0.05)'">第三部分 →</a>
+    <div class="top-nav-links" id="top-nav-links">
+      <button class="tnav-btn active" data-section="s-intro" aria-current="true">简介</button>
+      <button class="tnav-btn" data-section="s-mental-model">ZIP 文件</button>
+      <button class="tnav-btn" data-section="s-models">模型</button>
+      <button class="tnav-btn" data-section="s-thinking">思考</button>
+      <button class="tnav-btn" data-section="s-search">搜索</button>
+      <button class="tnav-btn" data-section="s-research">研究</button>
+      <button class="tnav-btn" data-section="s-docs">文档</button>
+      <button class="tnav-btn" data-section="s-code">代码</button>
+      <button class="tnav-btn" data-section="s-agentic">智能体</button>
+      <button class="tnav-btn" data-section="s-voice">语音</button>
+      <button class="tnav-btn" data-section="s-vision">视觉</button>
+      <button class="tnav-btn" data-section="s-memory">记忆</button>
+      <button class="tnav-btn" data-section="s-resources">资源</button>
+      <button class="tnav-btn" data-section="s-summary">总结</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ━━━━━━━━ 首屏 ━━━━━━━━ -->
+<section id="s-intro" class="section" aria-label="介绍">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-content" id="main-content">
+    <div class="chapter-badge" aria-hidden="true">第二部分 · 实用指南</div>
+    <div class="hero-grid">
+      <div class="hero-left">
+        <h1 class="hero-title">如何使用<br><span>LLM</span></h1>
+        <p class="hero-sub">深入原理之外——一份关于如何在日常工作中实际使用大语言模型的实用指南。基于 Andrej Karpathy 在其 LLM 深度解析之后的续集内容。</p>
+        <dl class="hero-stats">
+          <div class="stat-item"><dt class="stat-lbl">覆盖工具</dt><dd class="stat-val">14+</dd></div>
+          <div class="stat-item"><dt class="stat-lbl">使用场景</dt><dd class="stat-val">12</dd></div>
+          <div class="stat-item"><dt class="stat-lbl">模型</dt><dd class="stat-val">8+</dd></div>
+          <div class="stat-item"><dt class="stat-lbl">来源</dt><dd class="stat-val">3h</dd></div>
+        </dl>
+        <p class="stats-caveat">配套阅读 <a href="../index.html" style="color:var(--accent)">第一部分：LLM 工作原理</a>。所有内容和示例均直接取材于 Karpathy 2025 年的视频。</p>
+        <div class="scroll-hint" aria-hidden="true"><div class="scroll-arrow"></div>滚动探索</div>
+      </div>
+      <div class="hero-right">
+        <div class="typewriter-wrap" aria-label="实用 LLM 技巧">
+          <div class="tw-label" aria-hidden="true">实用技巧</div>
+          <div class="tw-prompt">Q: 在使用之前我应该了解什么？</div>
+          <div class="tw-response" id="tw-response" aria-live="polite" aria-atomic="true"><span class="tw-cursor" aria-hidden="true"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ ZIP 文件 ━━━━━━━━ -->
+<section id="s-mental-model" class="section" aria-label="ZIP 文件心智模型">
+  <div class="section-inner two-col">
+    <div class="col-text fade-up">
+      <div class="chapter-badge">第一章 · 基础</div>
+      <h2 class="section-title">你在和一个<br><span>ZIP 文件对话</span></h2>
+      <p class="body-text">Karpathy 的心智模型：ChatGPT 是一个 <span class="highlight">"单标签页的 ZIP 文件"</span> —— 互联网的高度压缩快照。它阅读了训练截止前几乎所有的网页、书籍和文档，大约是 6–12 个月之前的数据。返回的内容是对这些数据的概率性回忆。</p>
+      <p class="body-text"><span class="highlight">上下文窗口</span> 是它的工作记忆 —— 一条有限的 token 磁带，它只能看到当前的内容。窗口内的任何内容都可以直接访问。窗口外的任何内容在这次对话中都不存在。除非启用记忆功能，否则会话之间没有持久记忆。</p>
+      <p class="body-text">默认情况下没有实时网络连接。模型生成的是你提示的最统计可能的延续 —— 不是查找，不是搜索，也不是保证。</p>
+      <div class="insight-box">
+        <strong>开场白</strong>
+        "你好，我是 ChatGPT。我是一个单标签页的 ZIP 文件。我的知识来自大约 6 个月前阅读的互联网。我只知道这次对话中的内容。我生成的每个词都是一个概率性采样 —— 请据此对待。"
+      </div>
+    </div>
+    <div class="fade-up" style="animation-delay:.15s">
+      <div class="context-demo">
+        <div class="context-label">上下文窗口 · 实时工作记忆</div>
+        <div class="context-tape" id="context-tape">
+          <div class="context-token ctx-system">系统</div>
+          <div class="context-token ctx-content">你是一个有帮助的助手。</div>
+          <div class="context-token ctx-user">用户</div>
+          <div class="context-token ctx-content">一杯美式咖啡有多少咖啡因？</div>
+          <div class="context-token ctx-assistant">助手</div>
+          <div class="context-token ctx-content">每份浓缩咖啡大约 63 毫克...</div>
+          <div class="context-token ctx-user">用户</div>
+          <div class="context-token ctx-content">双份呢？</div>
+          <div class="context-token ctx-cursor blink">▌</div>
+        </div>
+        <div class="context-note">上面的所有内容对模型都是可见的。一旦窗口填满，旧的上下文就会掉出边缘并消失。</div>
+      </div>
+      <div class="insight-box" style="margin-top:16px">
+        <strong>知识陈旧性提示</strong>
+        对于咖啡因含量这类永恒的事实，模型权重是可靠的。对于上个月的新闻 —— 则不然。在相信答案之前，要了解其中的区别。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ 模型与层级 ━━━━━━━━ -->
+<section id="s-models" class="section" aria-label="模型与层级">
+  <div class="section-inner">
+    <div class="fade-up" style="margin-bottom:8px">
+      <div class="chapter-badge">第二章 · 生态</div>
+      <h2 class="section-title">模型与<br><span>层级</span></h2>
+      <p class="body-text" style="max-width:640px">ChatGPT 是 "元老级" —— 功能最多、用户最多、体验最完善。但自 2022 年以来，生态系统已经爆发式增长。为每个任务选择合适的工具。</p>
+    </div>
+    <div class="app-grid fade-up" style="animation-delay:.1s" id="app-grid" aria-label="LLM 应用对比">
+      <div class="app-card app-featured">
+        <div class="ac-name">ChatGPT</div>
+        <div class="ac-by">OpenAI</div>
+        <div class="ac-desc">开创者。功能最全面：网页搜索、深度研究、代码执行、高级语音、图像生成、记忆功能。Karpathy 全程主要使用的演示工具。</div>
+        <div class="ac-tags"><span class="tag tag-c">首选</span><span class="tag tag-g">功能最全面</span></div>
+      </div>
+      <div class="app-card">
+        <div class="ac-name">Claude</div>
+        <div class="ac-by">Anthropic</div>
+        <div class="ac-desc">在编程和文档分析方面表现出色。为 Cursor（3.7 Sonnet）提供底层能力。在需要细致推理的任务上常常表现更优。</div>
+        <div class="ac-tags"><span class="tag tag-g">编程</span><span class="tag tag-c">文档</span></div>
+      </div>
+      <div class="app-card">
+        <div class="ac-name">Gemini</div>
+        <div class="ac-by">Google</div>
+        <div class="ac-desc">Google 的参赛作品。Gemini 2.0 Pro 实验版已可用。深度集成 Google 办公套件。强大的多模态能力。</div>
+        <div class="ac-tags"><span class="tag tag-p">多模态</span></div>
+      </div>
+      <div class="app-card">
+        <div class="ac-name">Perplexity</div>
+        <div class="ac-by">Perplexity AI</div>
+        <div class="ac-desc">搜索优先的 LLM。始终检索并引用来源。Karpathy 演示了它的深度研究功能，用于雷帕霉素研究示例。</div>
+        <div class="ac-tags"><span class="tag tag-c">搜索优先</span><span class="tag tag-a">引用</span></div>
+      </div>
+      <div class="app-card">
+        <div class="ac-name">Le Chat</div>
+        <div class="ac-by">Mistral</div>
+        <div class="ac-desc">法国初创公司的替代方案。Mistral 的消费级聊天界面。在欧洲语言和代码方面表现强劲。</div>
+        <div class="ac-tags"><span class="tag tag-a">替代选择</span></div>
+      </div>
+      <div class="app-card">
+        <div class="ac-name">DeepSeek</div>
+        <div class="ac-by">DeepSeek</div>
+        <div class="ac-desc">中国 AI 实验室。在代码和推理方面出人意料地强大。与美国实验室采用不同的训练方法 —— 值得做基准测试。</div>
+        <div class="ac-tags"><span class="tag tag-a">替代选择</span><span class="tag tag-g">代码</span></div>
+      </div>
+    </div>
+
+    <div class="fade-up" style="animation-delay:.2s;margin-top:36px">
+      <div class="chapter-badge" style="margin-bottom:14px">模型家族</div>
+      <div class="model-families-grid">
+        <div class="model-family-card">
+          <div class="mf-provider">OpenAI</div>
+          <div class="mf-models">
+            <div class="model-chip chip-default">GPT-4o <span>快速 · 智能 · 默认</span></div>
+            <div class="model-chip chip-thinking">o1 / o3 / o3-mini <span>思考模型</span></div>
+            <div class="model-chip chip-premium">o1 Pro <span>200美元/月 · 深度推理</span></div>
+          </div>
+        </div>
+        <div class="model-family-card">
+          <div class="mf-provider">Anthropic</div>
+          <div class="mf-models">
+            <div class="model-chip chip-thinking">Claude 3.7 Sonnet <span>编程 + 推理</span></div>
+            <div class="model-chip chip-default">Claude 3.5 Sonnet <span>快速 + 能干</span></div>
+            <div class="model-chip chip-default">Claude Haiku <span>轻量级</span></div>
+          </div>
+        </div>
+        <div class="model-family-card">
+          <div class="mf-provider">Google</div>
+          <div class="mf-models">
+            <div class="model-chip chip-default">Gemini 2.0 Pro <span>多模态</span></div>
+            <div class="model-chip chip-default">Gemini Flash <span>快速 · 通常免费</span></div>
+          </div>
+        </div>
+        <div class="model-family-card">
+          <div class="mf-provider">其他</div>
+          <div class="mf-models">
+            <div class="model-chip chip-alt">DeepSeek <span>中国 · 代码能力强</span></div>
+            <div class="model-chip chip-alt">Mistral <span>法国 · Le Chat</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="insight-box fade-up" style="animation-delay:.3s;margin-top:20px">
+      <strong>对比平台</strong>
+      <a href="https://lmarena.ai" target="_blank" rel="noopener" style="color:var(--accent)">LM Arena (lmarena.ai)</a> —— 前身为 Chatbot Arena —— 维护着一个由人类偏好投票排名的实时排行榜。这是判断"哪个模型目前实际更好"最可靠的信号。
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ 思考模型 ━━━━━━━━ -->
+<section id="s-thinking" class="section" aria-label="思考模型">
+  <div class="section-inner two-col">
+    <div class="col-text fade-up">
+      <div class="chapter-badge">第三章 · 推理</div>
+      <h2 class="section-title">思考<br><span>模型</span></h2>
+      <p class="body-text">OpenAI 的 <span class="highlight">o1、o1 Pro、o3 和 o3-mini</span> 是不同品种 —— 所有以 "o" 开头的模型名称都是思考模型。在返回答案之前，它们会运行一段扩展的内部独白：探索方法、回溯、尝试替代方案。</p>
+      <p class="body-text">这源于强化学习：模型发现深思熟虑的策略能在难题上带来更好的结果。它尝试不同的想法，回溯，检查自己的推理 —— 就像你在解决问题时的内心独白。</p>
+      <p class="body-text">Karpathy 指出，Claude 3.7 Sonnet（非思考型）解决了一个 o1 Pro 无法解决的难题。模型选择并非总是显而易见的 —— 合适的工具取决于具体的任务。</p>
+      <div class="insight-box">
+        <strong>何时使用思考模型</strong>
+        高难度数学、复杂的多步骤代码、形式推理、逻辑谜题。简单任务跳过它们 —— 它们更慢、更贵，当没有什么困难需要推理时，深思熟虑帮助不大。
+      </div>
+    </div>
+    <div class="fade-up" style="animation-delay:.15s">
+      <div class="thinking-demo" id="thinking-demo">
+        <div class="thinking-header">
+          <span class="thinking-badge">o1 Pro · 扩展思考</span>
+          <span class="thinking-time" id="thinking-time">就绪</span>
+        </div>
+        <div style="font-family:var(--dm);font-size:12px;color:var(--amber);margin-bottom:12px;padding:8px 10px;background:rgba(148,104,0,0.05);border-radius:var(--radius-sm);border:1px solid rgba(148,104,0,0.15)">"证明两个奇数的和总是偶数。"</div>
+        <div class="thinking-steps" id="thinking-steps">
+          <div style="font-family:var(--ds);font-size:11px;color:var(--txt2);text-align:center;padding:20px 0">点击运行查看扩展思考过程</div>
+        </div>
+        <div class="thinking-answer" id="thinking-answer" style="display:none">
+          <div class="ta-label">答案</div>
+          <div class="ta-content" id="ta-content"></div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="thinking-run-btn" style="margin-top:14px;width:100%">▶ 运行演示</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ 网络搜索 ━━━━━━━━ -->
+<section id="s-search" class="section" aria-label="何时使用网络搜索">
+  <div class="section-inner two-col">
+    <div class="col-text fade-up">
+      <div class="chapter-badge">第四章 · 信息</div>
+      <h2 class="section-title">何时<br><span>搜索</span></h2>
+      <p class="body-text">默认情况下，模型仅依赖其权重运行 —— 没有互联网，没有实时数据。启用网络搜索意味着它先检索页面，然后综合答案。这会增加延迟，但能解锁实时信息。</p>
+      <p class="body-text">关键问题是：<em>模型陈旧的回忆是否足够好？</em> 对于有充分记录、永恒的知识 —— 是的。对于任何时间敏感、近期或小众的内容 —— 启用搜索或使用 Perplexity。</p>
+      <ul class="use-case-list">
+        <li class="ucl-no-search"><span class="ucl-icon">✕</span><div><strong>跳过搜索：</strong> "一杯美式咖啡有多少咖啡因？" —— 有充分记录、永恒的事实，模型知道</div></li>
+        <li class="ucl-no-search"><span class="ucl-icon">✕</span><div><strong>跳过搜索：</strong> "解释瑞利散射" —— 教科书级物理学，无需搜索</div></li>
+        <li class="ucl-search"><span class="ucl-icon">✓</span><div><strong>使用搜索：</strong> "《白莲花度假村》第三季何时播出？" —— 时间敏感，播出日期会变</div></li>
+        <li class="ucl-search"><span class="ucl-icon">✓</span><div><strong>使用搜索：</strong> "现在去越南旅行安全吗？" —— 当前情况可能与训练数据不同</div></li>
+        <li class="ucl-search"><span class="ucl-icon">✓</span><div><strong>使用搜索：</strong> "最近美国国际开发署裁员是什么情况？" —— 近期新闻，不在训练数据中</div></li>
+        <li class="ucl-search"><span class="ucl-icon">✓</span><div><strong>使用搜索：</strong> "[某人] 用什么牙膏？" —— 小众、可能是近期的、冷门的</div></li>
+      </ul>
+    </div>
+    <div class="fade-up" style="animation-delay:.15s">
+      <div class="decision-tree">
+        <div class="dt-title">你应该启用网络搜索吗？</div>
+        <div class="dt-node">
+          <div class="dt-question">这个信息是否时间敏感或可能已过时？</div>
+          <div class="dt-branches">
+            <div class="dt-branch dt-no">
+              <div class="dt-label">否 —— 永恒的</div>
+              <div class="dt-node" style="margin-top:8px">
+                <div class="dt-question" style="font-size:12px">它是否是小众或网上记录不多的？</div>
+                <div class="dt-branches" style="margin-top:8px">
+                  <div class="dt-branch dt-no">
+                    <div class="dt-label">否</div>
+                    <div class="dt-result dt-result-no" style="margin-top:6px">跳过搜索 —— 权重足够</div>
+                  </div>
+                  <div class="dt-branch dt-yes">
+                    <div class="dt-label">是</div>
+                    <div class="dt-result dt-result-yes" style="margin-top:6px">启用搜索</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="dt-branch dt-yes">
+              <div class="dt-label">是 —— 近期的 / 变化的</div>
+              <div class="dt-result dt-result-yes" style="margin-top:8px">启用搜索</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="insight-box" style="margin-top:16px">
+        <strong>Perplexity 与 ChatGPT 搜索对比</strong>
+        Perplexity 始终搜索 —— 它本质上是搜索优先的。ChatGPT 的搜索是按消息选择性启用的。对于研究密集型工作流，Perplexity 的默认开启方式通常省去了决策开销。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ 深度研究 ━━━━━━━━ -->
+<section id="s-research" class="section" aria-label="深度研究">
+  <div class="section-inner two-col">
+    <div class="col-text fade-up">
+      <div class="chapter-badge">第五章 · 综合</div>
+      <h2 class="section-title">深度<br><span>研究</span></h2>
+      <p class="body-text"><span class="highlight">深度研究</span> = 扩展思考 + 网络搜索，运行 5–15 分钟。模型并行搜索几十个来源，跨来源推理，生成结构化报告 —— 这需要人类研究员花数小时完成的工作。</p>
+      <p class="body-text">Karpathy 的演示：研究雷帕霉素与长寿。模型查看了 27+ 个来源，思考了 5 分钟，生成了一份涵盖作用机制（mTOR 抑制）、蠕虫/小鼠/人体试验数据、安全性担忧和正在进行的研究的报告。</p>
+      <p class="body-text"><strong>ChatGPT 深度研究</strong>（需要 200 美元/月的 Pro 版）和 <strong>Perplexity</strong> 的研究模式都提供此功能。对于文献综述、竞争分析和尽职调查 —— 它极大地降低了研究门槛。</p>
+      <div class="insight-box">
+        <strong>最适合</strong>
+        科学文献调研、竞争格局分析、决策尽职调查、医学/法律研究（需验证）。简单的事实性问题不值得使用。
+      </div>
+    </div>
+    <div class="fade-up" style="animation-delay:.15s">
+      <div class="research-pipeline">
+        <div class="rp-header">
+          <span>深度研究流程</span>
+          <button class="btn btn-ghost btn-sm" id="rp-run-btn">▶ 模拟</button>
+        </div>
+        <div class="rp-steps">
+          <div class="rp-step" id="rp-s0">
+            <div class="rp-step-icon">1</div>
+            <div class="rp-step-body">
+              <div class="rp-step-title">查询规划</div>
+              <div class="rp-step-desc">将问题拆分为子主题和并行搜索查询</div>
+            </div>
+          </div>
+          <div class="rp-connector"></div>
+          <div class="rp-step" id="rp-s1">
+            <div class="rp-step-icon">2</div>
+            <div class="rp-step-body">
+              <div class="rp-step-title">并行网络搜索</div>
+              <div class="rp-step-desc">跨子主题同时获取 20–30 个来源</div>
+            </div>
+          </div>
+          <div class="rp-connector"></div>
+          <div class="rp-step" id="rp-s2">
+            <div class="rp-step-icon">3</div>
+            <div class="rp-step-body">
+              <div class="rp-step-title">扩展思考</div>
+              <div class="rp-step-desc">跨来源推理，解决冲突，识别空白</div>
+            </div>
+          </div>
+          <div class="rp-connector"></div>
+          <div class="rp-step" id="rp-s3">
+            <div class="rp-step-icon">4</div>
+            <div class="rp-step-body">
+              <div class="rp-step-title">报告生成</div>
+              <div class="rp-step-desc">带引用、机制说明和注意事项的结构化报告</div>
+            </div>
+          </div>
+        </div>
+        <div class="rp-result" id="rp-result" style="display:none">
+          <div class="rp-result-label">示例 —— 雷帕霉素与长寿研究</div>
+          <div class="rp-result-content">27 个来源 · 5 分 12 秒 · 涵盖：mTOR 抑制机制、蠕虫/小鼠/人体试验数据、安全性概况、剂量考量、正在进行的临床试验、研究者共识...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ 文档与书籍 ━━━━━━━━ -->
+<section id="s-docs" class="section" aria-label="文档与书籍">
+  <div class="section-inner two-col">
+    <div class="col-text fade-up">
+      <div class="chapter-badge">第六章 · 阅读</div>
+      <h2 class="section-title">文档与<br><span>书籍</span></h2>
+      <p class="body-text">附加文档将模型转变为阅读助手。上传 PDF、粘贴章节、分享电子表格 —— 然后提问、请求总结，或从内容生成概念图表。</p>
+      <p class="body-text">Karpathy 的示例：使用 Claude 阅读 <em>《国富论》</em>。"我附上第一卷第三章 —— 请创建这一章的概念图表。" Claude 以 <span class="highlight">Mermaid 代码</span> 回应，这是一种图表标记语言，可渲染为连接关键概念的可视化图表。</p>
+      <p class="body-text">对于数据，模型可以编写并运行 Python 来生成图表。但把它当作一个 <em>非常初级的数据分析师</em> —— 写代码很聪明，但 Karpathy 发现它在图表中幻觉了一个 "1.7 万亿" 的数据。始终仔细审查数字，而不仅是图表形状。</p>
+      <div class="insight-box">
+        <strong>关键工作流</strong>
+        附加文档 → 请求总结 → 通过问答深入各章节 → 请求概念图（Mermaid）→ 对照来源验证任何具体数字。
+      </div>
+    </div>
+    <div class="fade-up" style="animation-delay:.15s">
+      <div class="doc-demo">
+        <div class="doc-demo-header">
+          <span class="doc-chip">国富论 · 第一卷，第三章</span>
+          <span class="doc-chip doc-chip-model">Claude 3.7 Sonnet</span>
+        </div>
+        <div class="doc-chat">
+          <div class="doc-msg doc-msg-user">请创建这一章的概念图表</div>
+          <div class="doc-msg doc-msg-ai">
+            <div class="doc-code-block">
+              <div class="dcb-label">mermaid</div>
+              <pre>graph TD
+  A[劳动分工] -->|受限于| B[市场规模]
+  B --> C[本地市场]
+  B --> D[贸易网络]
+  D --> E[水路运输]
+  D --> F[陆路运输]
+  E -->|成本更低| G[沿海城市]
+  G -->|率先发展| H[专业化]</pre>
+            </div>
+            渲染后的图表展示了斯密如何论证市场规模限制了专业化 —— 更大的市场实现更深度的劳动分工。
+          </div>
+          <div class="doc-msg doc-msg-user">节点 D 中的隐含假设是什么？</div>
+          <div class="doc-msg doc-msg-ai">节点 D 假设贸易网络在法律和政治上都是可访问的 —— 这是斯密的隐含前提，即有效的交换基础设施已经存在。他提到了这个先决条件，但没有论证它。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ 代码执行 ━━━━━━━━ -->
+<section id="s-code" class="section" aria-label="代码执行">
+  <div class="section-inner two-col">
+    <div class="col-text fade-up">
+      <div class="chapter-badge">第七章 · 数据分析</div>
+      <h2 class="section-title">代码<br><span>执行</span></h2>
+      <p class="body-text">ChatGPT 的 <span class="highlight">高级数据分析</span> 将模型连接到一个实时 Python 运行时。你用自然语言描述任务 —— 它编写代码、运行代码并展示结果。无需复制粘贴，无需本地环境配置。</p>
+      <p class="body-text">这是语言与计算的集成。算术、统计、数据清洗、图表生成 —— 任何 Python 能做到的事。上传 CSV 并请求趋势分析；几秒钟内获得 matplotlib 图表。</p>
+      <p class="body-text">Karpathy 的警示：他发现模型生成的图表中幻觉了一个 "1.7 万亿" 的数值，而非正确值。代码运行正常；数字是错的。把它当作一个能力很强但不可靠的初级员工 —— 验证数字，而不仅是输出形状。</p>
+      <div class="insight-box">
+        <strong>原则</strong>
+        当你需要计算、转换或可视化时使用代码执行。始终检查：生成的代码是否符合你的要求？输出结果相对于源数据是否合理？
+      </div>
+    </div>
+    <div class="fade-up" style="animation-delay:.15s">
+      <div class="code-demo">
+        <div class="cd-header">
+          <span class="cd-badge">高级数据分析 · Python 运行时</span>
+          <button class="btn btn-ghost btn-sm" id="code-run-btn">▶ 运行</button>
+        </div>
+        <div class="cd-prompt">"绘制 G7 国家 1990–2023 年的 GDP 增长"</div>
+        <div class="cd-steps">
+          <div class="cd-step" id="cd-step-0" style="display:none">
+            <div class="cd-step-label">编写代码中...</div>
+            <div class="cd-code"><span class="cd-kw">import</span> pandas <span class="cd-kw">as</span> pd
+<span class="cd-kw">import</span> matplotlib.pyplot <span class="cd-kw">as</span> plt
+
+df = pd.read_csv(<span class="cd-str">'g7_gdp.csv'</span>)
+fig, ax = plt.subplots(figsize=(<span class="cd-num">10</span>, <span class="cd-num">5</span>))
+<span class="cd-kw">for</span> country <span class="cd-kw">in</span> df.columns[<span class="cd-num">1</span>:]:
+    ax.plot(df[<span class="cd-str">'year'</span>], df[country], label=country)
+ax.legend()
+plt.show()</div>
+          </div>
+          <div class="cd-step" id="cd-step-1" style="display:none">
+            <div class="cd-step-label">执行 Python...</div>
+            <div class="cd-spinner"></div>
+          </div>
+          <div class="cd-step" id="cd-step-2" style="display:none">
+            <div class="cd-step-label">输出</div>
+            <canvas id="chart-canvas" width="340" height="160" style="width:100%;border-radius:var(--radius-sm);border:1px solid var(--border)"></canvas>
+            <div class="cd-caution">⚠ 务必验证：在分享前检查数字是否与你的实际源数据匹配</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ 智能体编码 ━━━━━━━━ -->
+<section id="s-agentic" class="section" aria-label="智能体编码">
+  <div class="section-inner two-col">
+    <div class="col-text fade-up">
+      <div class="chapter-badge">第八章 · 开发</div>
+      <h2 class="section-title">智能体<br><span>编码</span></h2>
+      <p class="body-text">超越聊天，一类新工具将 LLM 直接集成到你的代码编辑器中。<span class="highlight">Cursor</span> 和 <span class="highlight">Windsurf</span> 在底层运行 Claude 或 GPT，在你的整个代码库中自主运行 —— 读取文件、编写代码、运行命令和迭代。</p>
+      <p class="body-text">Cursor 的 <em>Composer</em> (⌘I) 是一个自主智能体循环：描述一个任务，它会规划、写入文件、运行 shell 命令、读取错误并循环 —— 在任何破坏性操作之前征求你的确认。Karpathy 在几分钟内从零搭建了一个 React 应用。</p>
+      <p class="body-text">Karpathy 配置中的底层模型：Claude 3.7 Sonnet。关键洞察是，当你足够了解模型以引导和纠正它时，这些工具才最强大，而不仅仅是提示然后等待。</p>
+      <div class="insight-box">
+        <strong>Cursor 键盘快捷键</strong>
+        <code style="font-family:var(--dm);font-size:12px;background:var(--surface);padding:1px 5px;border-radius:3px;border:1px solid var(--border)">⌘K</code> 行内编辑 &nbsp;·&nbsp;
+        <code style="font-family:var(--dm);font-size:12px;background:var(--surface);padding:1px 5px;border-radius:3px;border:1px solid var(--border)">⌘L</code> 侧边栏聊天 &nbsp;·&nbsp;
+        <code style="font-family:var(--dm);font-size:12px;background:var(--surface);padding:1px 5px;border-radius:3px;border:1px solid var(--border)">⌘I</code> Composer（智能体模式）
+      </div>
+    </div>
+    <div class="fade-up" style="animation-delay:.15s">
+      <div class="agent-loop">
+        <div class="al-header">Composer 智能体循环</div>
+        <div class="al-steps" id="al-steps">
+          <div class="al-step" id="al-s0">
+            <div class="al-icon">1</div>
+            <div class="al-body">
+              <div class="al-title">规划</div>
+              <div class="al-desc">将任务分解为文件变更和 shell 命令</div>
+            </div>
+          </div>
+          <div class="al-arrow">↓</div>
+          <div class="al-step" id="al-s1">
+            <div class="al-icon">2</div>
+            <div class="al-body">
+              <div class="al-title">生成</div>
+              <div class="al-desc">跨代码库编写或编辑源文件</div>
+            </div>
+          </div>
+          <div class="al-arrow">↓</div>
+          <div class="al-step" id="al-s2">
+            <div class="al-icon">3</div>
+            <div class="al-body">
+              <div class="al-title">执行</div>
+              <div class="al-desc">运行 shell 命令 —— 先征求你的批准</div>
+            </div>
+          </div>
+          <div class="al-arrow">↓</div>
+          <div class="al-step" id="al-s3">
+            <div class="al-icon">4</div>
+            <div class="al-body">
+              <div class="al-title">观察</div>
+              <div class="al-desc">读取输出，捕获错误，更新计划</div>
+            </div>
+          </div>
+          <div class="al-arrow al-loop-arrow">↺ 循环直到完成或卡住</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="al-run-btn" style="margin-top:14px;width:100%">▶ 运行动画</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ 语音与音频 ━━━━━━━━ -->
+<section id="s-voice" class="section" aria-label="语音与音频">
+  <div class="section-inner two-col">
+    <div class="col-text fade-up">
+      <div class="chapter-badge">第九章 · 多模态</div>
+      <h2 class="section-title">语音与<br><span>音频</span></h2>
+      <p class="body-text">Karpathy 通过语音路由大约 <span class="highlight">一半</span> 的查询，使用 Super Whisper —— 他在 Super Whisper、WhisperFlow 和 MacWhisper 中的首选。按下热键，说话，再按一次 —— 查询被转录并发送。无需打字，毫无摩擦。</p>
+      <p class="body-text">ChatGPT 的 <span class="highlight">高级语音模式</span> 更进一步：音频 token 直接流入和流出模型，没有文本转录层。结果感觉真正像对话，而不是文字转语音的包装。</p>
+      <p class="body-text"><span class="highlight">NotebookLM</span> (Google) 从你的文档生成音频播客。上传论文、书籍或笔记 —— 它生成双人主持的播客讨论。Karpathy 在散步和长途驾驶时使用它来被动学习专业知识之外的领域。</p>
+      <div class="insight-box">
+        <strong>Karpathy 的语音使用技巧</strong>
+        对于包含产品名称、库名称或技术术语的查询 —— 切换为打字。Whisper 经常误转小众技术词汇。语音最适合自然语言问题。
+      </div>
+    </div>
+    <div class="fade-up" style="animation-delay:.15s">
+      <div class="voice-tools">
+        <div class="voice-pipeline">
+          <div class="vp-step">
+            <div class="vp-icon">🎙</div>
+            <div class="vp-label">说话</div>
+          </div>
+          <div class="vp-arrow">→</div>
+          <div class="vp-step">
+            <div class="vp-icon">⚡</div>
+            <div class="vp-label">Whisper<br>转录</div>
+          </div>
+          <div class="vp-arrow">→</div>
+          <div class="vp-step">
+            <div class="vp-icon">🧠</div>
+            <div class="vp-label">LLM<br>回应</div>
+          </div>
+          <div class="vp-arrow">→</div>
+          <div class="vp-step">
+            <div class="vp-icon">📝</div>
+            <div class="vp-label">文本<br>回应</div>
+          </div>
+        </div>
+        <div class="voice-apps">
+          <div class="va-card">
+            <div class="va-name">Super Whisper</div>
+            <div class="va-tag">Karpathy 的首选 · Mac</div>
+            <div class="va-desc">全局热键录音 → 自动转录 → 粘贴到任意位置。全系统可用。</div>
+          </div>
+          <div class="va-card">
+            <div class="va-name">NotebookLM</div>
+            <div class="va-tag">Google · 免费</div>
+            <div class="va-desc">上传文档 → 生成双人播客讨论。适合被动学习。</div>
+          </div>
+          <div class="va-card">
+            <div class="va-name">高级语音</div>
+            <div class="va-tag">ChatGPT</div>
+            <div class="va-desc">原生音频 token —— 低延迟，无转录层，真正对话式。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ 视觉 ━━━━━━━━ -->
+<section id="s-vision" class="section" aria-label="视觉与摄像头输入">
+  <div class="section-inner two-col">
+    <div class="col-text fade-up">
+      <div class="chapter-badge">第十章 · 视觉输入</div>
+      <h2 class="section-title">视觉与<br><span>摄像头</span></h2>
+      <p class="body-text">现代 LLM 接受图像作为输入 —— 照片、截图、扫描件、图表。模型对视觉内容的推理能力与对文本一样流畅，这得益于训练数据中包含的数十亿图像-文本对。</p>
+      <p class="body-text">Karpathy 的示例：上传 <span class="highlight">血液检查扫描件</span> 进行解读，将摄像头对准 <span class="highlight">Aeronet 4 CO2 监测器</span> 以识别设备并解读 713 PPM 的读数，展示 <span class="highlight">魔戒地图</span> 被正确识别为中土世界。</p>
+      <p class="body-text">视觉对于记录充分的主题最可靠 —— 血液检查参考范围、常见消费设备、著名地图 —— 训练数据充分覆盖的领域。对于专有或稀有物品，预期会有更多幻觉。</p>
+      <div class="insight-box">
+        <strong>强视觉使用场景</strong>
+        识别未知物体、解读标准实验室结果、解释图表和示意图、印刷文本 OCR、手写识别和分析截图。
+      </div>
+    </div>
+    <div class="fade-up" style="animation-delay:.15s">
+      <div class="vision-examples">
+        <div class="ve-card">
+          <div class="ve-icon">🩸</div>
+          <div class="ve-content">
+            <div class="ve-title">血液检查面板</div>
+            <div class="ve-prompt">"这是我的化验结果 —— 解释一下标记异常的数值"</div>
+            <div class="ve-note ve-note-ok">效果很好 —— 参考范围在训练数据中有充分记录。Karpathy 将成分列表与实际包装盒进行了核对。医学决策务必咨询医生。</div>
+          </div>
+        </div>
+        <div class="ve-card">
+          <div class="ve-icon">📊</div>
+          <div class="ve-content">
+            <div class="ve-title">CO2 监测器（Aeronet 4）</div>
+            <div class="ve-prompt">"这是什么设备，713 PPM 算好的读数吗？"</div>
+            <div class="ve-note ve-note-ok">正确识别了设备，解释了 713 PPM 在室内是可接受的（目标：低于 800 PPM，高于 1000 PPM 需通风）。</div>
+          </div>
+        </div>
+        <div class="ve-card">
+          <div class="ve-icon">🗺</div>
+          <div class="ve-content">
+            <div class="ve-title">奇幻地图识别</div>
+            <div class="ve-prompt">"你知道这是什么地图吗？"</div>
+            <div class="ve-note ve-note-ok">立即识别为《指环王》的中土世界地图 —— 训练数据中一张著名且广泛复制的图像。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ 记忆与个性化 ━━━━━━━━ -->
+<section id="s-memory" class="section" aria-label="记忆与个性化">
+  <div class="section-inner two-col">
+    <div class="col-text fade-up">
+      <div class="chapter-badge">第十一章 · 个性化</div>
+      <h2 class="section-title">记忆与<br><span>个性化</span></h2>
+      <p class="body-text">默认情况下，每次对话都是无状态的 —— 标签页关闭时模型忘记一切。两个功能改变这一点：<span class="highlight">记忆</span>（ChatGPT 自动保存关于你的事实，跨会话持久化）和 <span class="highlight">自定义指令</span>（一个持久的系统提示，塑造每次回应）。</p>
+      <p class="body-text">Karpathy 的自定义指令：要求教育性表达（"尽可能以教育性的方式解释"），为韩语学习设置敬语等级，并分享关于他工作和兴趣的背景信息。</p>
+      <p class="body-text">把自定义指令想象成你的个人系统提示 —— 它在每次对话前加载。好的指令压缩了你否则需要在每次查询中重复的偏好，让每个会话感觉它已经了解你。</p>
+      <div class="insight-box">
+        <strong>自定义指令入门模板</strong>
+        "要简洁。当代码和文字都能表达时，优先使用代码。当我给你文档时，先用一段话总结。明确标注你的假设。我在 [你的领域] 工作。"
+      </div>
+    </div>
+    <div class="fade-up" style="animation-delay:.15s">
+      <div class="memory-panel">
+        <div class="mp-header">自定义指令 · ChatGPT</div>
+        <div class="mp-section">
+          <div class="mp-section-label">ChatGPT 应该了解你什么？</div>
+          <div class="mp-content">我是一名对机器学习感兴趣的软件工程师。我喜欢简洁、技术性的回答。我正在学习韩语 —— 提供韩语文本时，默认使用 polite-formal register（합쇼체/敬语体）。</div>
+        </div>
+        <div class="mp-section">
+          <div class="mp-section-label">ChatGPT 应该如何回应？</div>
+          <div class="mp-content">解释概念时要具有教育性。把最重要的信息放在最前面。大量使用代码片段。明确标注你做出的任何假设。</div>
+        </div>
+        <div class="mp-memory-header">记忆 · 跨会话自动保存</div>
+        <div class="mp-memories">
+          <div class="mp-memory-item">用户偏好分步骤摘要使用项目符号列表</div>
+          <div class="mp-memory-item">用户在家监测室内 CO2 水平</div>
+          <div class="mp-memory-item">用户正在学习韩语，希望使用 합쇼체（敬语体）</div>
+          <div class="mp-memory-add">+ 保存的记忆会随时间累积</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ 资源 ━━━━━━━━ -->
+<section id="s-resources" class="section" aria-label="资源">
+  <div class="section-inner">
+    <div class="fade-up" style="text-align:center;margin-bottom:48px">
+      <div class="chapter-badge" style="display:inline-flex">第十二章 · 参考</div>
+      <h2 class="section-title" style="margin-top:16px">工具与<br><span>资源</span></h2>
+      <p class="body-text" style="max-width:560px;margin:0 auto">Karpathy 讲座中提到的所有工具、模型和资源 —— 已链接并分类。</p>
+    </div>
+
+    <div class="resource-category fade-up">
+      <div class="rc-label">LLM 应用</div>
+      <div class="rc-grid">
+        <a href="https://chatgpt.com" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">ChatGPT</div>
+          <div class="rcard-by">OpenAI</div>
+          <div class="rcard-desc">开创者。功能最全面：网页搜索、深度研究、代码执行、语音、视觉、记忆。Karpathy 全程主要使用的演示工具。</div>
+          <div class="rcard-tags"><span class="tag tag-c">首选</span><span class="tag tag-g">功能最全面</span></div>
+        </a>
+        <a href="https://claude.ai" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">Claude</div>
+          <div class="rcard-by">Anthropic · claude.ai</div>
+          <div class="rcard-desc">在编程和文档分析方面表现出色。为 Cursor（Claude 3.7 Sonnet）提供底层能力。强大的细致推理能力。</div>
+          <div class="rcard-tags"><span class="tag tag-g">编程</span><span class="tag tag-c">文档</span></div>
+        </a>
+        <a href="https://gemini.google.com" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">Gemini</div>
+          <div class="rcard-by">Google · gemini.google.com</div>
+          <div class="rcard-desc">Google 的 LLM 应用。Gemini 2.0 Pro 实验版。深度集成 Google 办公套件，强大的多模态能力。</div>
+          <div class="rcard-tags"><span class="tag tag-p">多模态</span></div>
+        </a>
+        <a href="https://perplexity.ai" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">Perplexity</div>
+          <div class="rcard-by">Perplexity AI · perplexity.ai</div>
+          <div class="rcard-desc">搜索优先的 LLM —— 始终检索并引用来源。Karpathy 演示了它的深度研究功能。研究的默认好选择。</div>
+          <div class="rcard-tags"><span class="tag tag-c">搜索优先</span><span class="tag tag-a">引用</span></div>
+        </a>
+        <a href="https://chat.mistral.ai" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">Le Chat</div>
+          <div class="rcard-by">Mistral · chat.mistral.ai</div>
+          <div class="rcard-desc">法国初创公司的替代方案。Mistral 的消费级聊天界面。在欧洲语言和代码方面表现强劲。</div>
+          <div class="rcard-tags"><span class="tag tag-a">替代选择</span></div>
+        </a>
+        <a href="https://chat.deepseek.com" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">DeepSeek</div>
+          <div class="rcard-by">DeepSeek</div>
+          <div class="rcard-desc">中国 AI 实验室，在代码和推理方面出人意料地强大。采用不同的训练方法论 —— 值得与美国实验室做基准对比。</div>
+          <div class="rcard-tags"><span class="tag tag-a">替代选择</span><span class="tag tag-g">代码</span></div>
+        </a>
+      </div>
+    </div>
+
+    <div class="resource-category fade-up" style="animation-delay:.1s">
+      <div class="rc-label">开发者与高级用户工具</div>
+      <div class="rc-grid">
+        <a href="https://cursor.com" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">Cursor</div>
+          <div class="rcard-by">Cursor · cursor.com</div>
+          <div class="rcard-desc">Karpathy 首选的编程 IDE。智能体 Composer 模式 (⌘I) 在整个代码库中自主运行 Claude 3.7 Sonnet。</div>
+          <div class="rcard-tags"><span class="tag tag-c">Karpathy 首选</span><span class="tag tag-g">智能体</span></div>
+        </a>
+        <a href="https://windsurf.com" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">Windsurf</div>
+          <div class="rcard-by">Codeium · windsurf.com</div>
+          <div class="rcard-desc">基于 VS Code 的智能体编码 IDE。Cursor 的替代方案 —— 与 Cursor 和 VS Code 并列为主要选择。</div>
+          <div class="rcard-tags"><span class="tag tag-g">智能体</span></div>
+        </a>
+        <a href="https://superwhisper.com" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">Super Whisper</div>
+          <div class="rcard-by">Super Whisper · Mac</div>
+          <div class="rcard-desc">Karpathy 首选的语音输入工具。全局热键 → 录音 → 自动转录 → 粘贴。处理他约一半的查询。</div>
+          <div class="rcard-tags"><span class="tag tag-c">Karpathy 首选</span><span class="tag tag-a">语音</span></div>
+        </a>
+        <a href="https://notebooklm.google.com" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">NotebookLM</div>
+          <div class="rcard-by">Google · notebooklm.google.com</div>
+          <div class="rcard-desc">从任意文档生成双人主持音频播客讨论。Karpathy 在散步和驾驶时用于被动学习。</div>
+          <div class="rcard-tags"><span class="tag tag-p">音频</span></div>
+        </a>
+        <a href="https://ideogram.ai" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">Ideogram</div>
+          <div class="rcard-by">Ideogram · ideogram.ai</div>
+          <div class="rcard-desc">图像生成工具。在讲座中用作 DALL-E 的替代方案来生成多张图片。</div>
+          <div class="rcard-tags"><span class="tag tag-a">图像生成</span></div>
+        </a>
+        <a href="https://mermaid.js.org" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">Mermaid</div>
+          <div class="rcard-by">mermaid.js.org</div>
+          <div class="rcard-desc">代码生成图表库。当你向 Claude 请求"概念图表"时，它通常会生成可渲染为图表的 Mermaid 标记。</div>
+          <div class="rcard-tags"><span class="tag tag-g">图表</span></div>
+        </a>
+      </div>
+    </div>
+
+    <div class="resource-category fade-up" style="animation-delay:.2s">
+      <div class="rc-label">参考与延伸阅读</div>
+      <div class="rc-grid">
+        <a href="https://lmarena.ai" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">LM Arena</div>
+          <div class="rcard-by">LMSYS · lmarena.ai</div>
+          <div class="rcard-desc">由人类偏好投票排名的实时模型排行榜（Chatbot Arena）。判断"哪个模型目前实际更好"的最佳信号。</div>
+          <div class="rcard-tags"><span class="tag tag-c">排行榜</span></div>
+        </a>
+        <a href="https://gutenberg.org" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">Project Gutenberg</div>
+          <div class="rcard-by">gutenberg.org</div>
+          <div class="rcard-desc">免费公共领域纯文本书籍。Karpathy 用它获取《国富论》用于 LLM 文档分析演示。</div>
+          <div class="rcard-tags"><span class="tag tag-a">书籍</span></div>
+        </a>
+        <a href="https://www.youtube.com/watch?v=zjkBMFhNj_g" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">第一部分：LLM 工作原理</div>
+          <div class="rcard-by">Andrej Karpathy · YouTube</div>
+          <div class="rcard-desc">配套视频，涵盖 LLM 内部机制 —— 训练、分词、Transformer 架构、后训练和 RLHF。</div>
+          <div class="rcard-tags"><span class="tag tag-p">先修内容</span></div>
+        </a>
+        <a href="https://www.youtube.com/watch?v=EWvNQjAaOHw" target="_blank" rel="noopener" class="resource-card">
+          <div class="rcard-name">第二部分：我如何使用 LLM</div>
+          <div class="rcard-by">Andrej Karpathy · YouTube</div>
+          <div class="rcard-desc">本指南的来源视频。Karpathy 完整 LLM 工作流的实用演示，包含每个工具的实时演示。</div>
+          <div class="rcard-tags"><span class="tag tag-c">来源</span></div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ━━━━━━━━ 总结 ━━━━━━━━ -->
+<section id="s-summary" class="section" aria-label="总结">
+  <div class="section-inner">
+    <div style="text-align:center;margin-bottom:48px" class="fade-up">
+      <div class="chapter-badge" style="display:inline-flex">第十三章 · 总结</div>
+      <h2 class="section-title" style="margin-top:16px">核心<br><span>要点</span></h2>
+    </div>
+    <div class="takeaways-pipeline">
+      <div class="pipeline-stage animate-ready">
+        <div class="ps-num">01</div>
+        <div class="ps-content">
+          <div class="ps-title" style="color:var(--accent)">你在和一个 ZIP 文件对话</div>
+          <div class="ps-desc">模型将互联网压缩到了权重中。知识大约滞后 6–12 个月，输出是概率性的，上下文窗口之外没有工作记忆。它无法验证自己的答案。</div>
+          <div class="ps-tags"><span class="tag tag-c">基础</span></div>
+        </div>
+      </div>
+      <div class="pipeline-connector"></div>
+      <div class="pipeline-stage animate-ready">
+        <div class="ps-num">02</div>
+        <div class="ps-content">
+          <div class="ps-title" style="color:var(--accent)">了解你的层级和模型</div>
+          <div class="ps-desc">免费版 → 有限制。20美元/月 → GPT-4o / Claude Sonnet。200美元/月 → o1 Pro、深度研究。将模型与任务匹配 —— 思考模型用于难题推理，快速模型用于简单查询。</div>
+          <div class="ps-tags"><span class="tag tag-p">模型</span></div>
+        </div>
+      </div>
+      <div class="pipeline-connector"></div>
+      <div class="pipeline-stage animate-ready">
+        <div class="ps-num">03</div>
+        <div class="ps-content">
+          <div class="ps-title" style="color:var(--accent)">仅对时间敏感的信息使用搜索</div>
+          <div class="ps-desc">对于永恒、有充分记录的知识 —— 权重足够，跳过搜索。对于近期事件、变化中的情况或小众话题 —— 启用搜索或使用 Perplexity。</div>
+          <div class="ps-tags"><span class="tag tag-a">搜索</span></div>
+        </div>
+      </div>
+      <div class="pipeline-connector"></div>
+      <div class="pipeline-stage animate-ready">
+        <div class="ps-num">04</div>
+        <div class="ps-content">
+          <div class="ps-title" style="color:var(--accent)">深度研究用于多来源综合</div>
+          <div class="ps-desc">5–15 分钟，20–30 个来源，结构化报告。对于文献综述和尽职调查真正有用。目前在 ChatGPT 上需 200美元/月的付费墙；Perplexity 更便宜。</div>
+          <div class="ps-tags"><span class="tag tag-c">研究</span></div>
+        </div>
+      </div>
+      <div class="pipeline-connector"></div>
+      <div class="pipeline-stage animate-ready">
+        <div class="ps-num">05</div>
+        <div class="ps-content">
+          <div class="ps-title" style="color:var(--accent)">验证代码和数据输出</div>
+          <div class="ps-desc">高级数据分析运行真实的 Python —— 但模型可能在它编写的代码中幻觉数值。对照源数据检查数字，而不仅是图表的视觉形状。</div>
+          <div class="ps-tags"><span class="tag tag-g">代码</span></div>
+        </div>
+      </div>
+      <div class="pipeline-connector"></div>
+      <div class="pipeline-stage animate-ready">
+        <div class="ps-num">06</div>
+        <div class="ps-content">
+          <div class="ps-title" style="color:var(--accent)">语音消除了一半的摩擦</div>
+          <div class="ps-desc">基于 Whisper 的听写工具消除了打字障碍。Karpathy 约 50% 的查询通过语音路由。对于 Whisper 容易误转的技术产品名和库名使用文字输入。</div>
+          <div class="ps-tags"><span class="tag tag-a">语音</span></div>
+        </div>
+      </div>
+      <div class="pipeline-connector"></div>
+      <div class="pipeline-stage animate-ready">
+        <div class="ps-num">07</div>
+        <div class="ps-content">
+          <div class="ps-title" style="color:var(--accent)">ChatGPT 是目前默认选择</div>
+          <div class="ps-desc">功能最全面、生态最大、用户体验最完善。编程选 Claude。搜索优先选 Perplexity。格局变化很快 —— 投入前先查 LM Arena 了解当前排名。</div>
+          <div class="ps-tags"><span class="tag tag-p">生态</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fade-up" style="text-align:center;margin-top:64px">
+      <p class="body-text" style="max-width:560px;margin:0 auto;color:var(--txt2)">构建自 Andrej Karpathy 的 <a href="https://www.youtube.com/watch?v=EWvNQjAaOHw" target="_blank" rel="noopener" style="color:var(--accent)">"我如何使用 LLM"</a> 讲座。所有内容、示例和框架均直接取材于该来源。交互式可视化在 AI 辅助下构建。</p>
+      <p style="margin-top:16px;font-family:var(--ds);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--txt2)">
+        <a href="../index.html" style="color:var(--txt2);text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:1px;transition:.2s" onmouseover="this.style.color='var(--accent)';this.style.borderColor='var(--accent)'" onmouseout="this.style.color='var(--txt2)';this.style.borderColor='var(--border)'">← 第一部分：LLM 工作原理</a>
+        <span style="margin:0 12px;opacity:.4">·</span>
+        <a href="transcript.txt" target="_blank" rel="noopener" style="color:var(--txt2);text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:1px;transition:.2s" onmouseover="this.style.color='var(--accent)';this.style.borderColor='var(--accent)'" onmouseout="this.style.color='var(--txt2)';this.style.borderColor='var(--border)'">完整文稿</a>
+        <span style="margin:0 12px;opacity:.4">·</span>
+        <a href="https://github.com/ynarwal/how-llms-work" target="_blank" rel="noopener" style="color:var(--txt2);text-decoration:none;border-bottom:1px solid var(--border);padding-bottom:1px;transition:.2s" onmouseover="this.style.color='var(--accent)';this.style.borderColor='var(--accent)'" onmouseout="this.style.color='var(--txt2)';this.style.borderColor='var(--border)'">GitHub</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script src="../main.js"></script>
+</body>
+</html>
